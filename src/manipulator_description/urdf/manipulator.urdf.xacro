@@ -6,20 +6,48 @@
   <xacro:property name="effort" value="30.0"/>
   <xacro:property name="velocity" value="10.0"/>
 
+  <!-- Materials -->
+  <material name="dark_grey">
+    <color rgba="0.2 0.2 0.2 1.0"/>
+  </material>
+  <material name="orange">
+    <color rgba="0.9 0.4 0.1 1.0"/>
+  </material>
+  <material name="silver">
+    <color rgba="0.75 0.75 0.75 1.0"/>
+  </material>
+
+  <!-- Reusable inertial macro -->
+  <xacro:macro name="default_inertial" params="mass">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0"
+               iyy="1.0" iyz="0.0"
+               izz="1.0"/>
+    </inertial>
+  </xacro:macro>
+
   <!-- Anchor frame for the robot -->
   <link name="world"/>
 
-  <!-- First physical link of the robot -->
+  <!-- Base link -->
   <link name="base_link">
+    <xacro:default_inertial mass="1.0"/>
     <visual>
       <origin rpy="0 0 0" xyz="-0.5 -0.5 0"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/basement.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="dark_grey"/>
     </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="-0.5 -0.5 0"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/basement.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
-  <!-- Fixed joint attaching base_link to world -->
   <joint name="virtual_joint" type="fixed">
     <parent link="world"/>
     <child link="base_link"/>
@@ -28,15 +56,22 @@
 
   <!-- Rotating base plate -->
   <link name="base_plate">
+    <xacro:default_inertial mass="0.1"/>
     <visual>
       <origin rpy="0 0 0" xyz="-0.39 -0.39 -0.56"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/base_plate.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="silver"/>
     </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="-0.39 -0.39 -0.56"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/base_plate.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
-  <!-- First movable (revolute) joint -->
   <joint name="joint_1" type="revolute">
     <parent link="base_link"/>
     <child link="base_plate"/>
@@ -47,12 +82,20 @@
 
   <!-- Forward drive arm -->
   <link name="forward_drive_arm">
+    <xacro:default_inertial mass="0.1"/>
     <visual>
       <origin rpy="0 -${PI/2} ${PI/2}" xyz="0.19 0.06 -0.08"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/forward_drive_arm.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="orange"/>
     </visual>
+    <collision>
+      <origin rpy="0 -${PI/2} ${PI/2}" xyz="0.19 0.06 -0.08"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/forward_drive_arm.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="joint_2" type="revolute">
@@ -65,12 +108,20 @@
 
   <!-- Horizontal arm -->
   <link name="horizontal_arm">
+    <xacro:default_inertial mass="0.1"/>
     <visual>
       <origin rpy="${PI/2} 0 ${PI/2}" xyz="-0.03 -0.4 -0.06"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/horizontal_arm.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="orange"/>
     </visual>
+    <collision>
+      <origin rpy="${PI/2} 0 ${PI/2}" xyz="-0.03 -0.4 -0.06"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/horizontal_arm.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="joint_3" type="revolute">
@@ -81,14 +132,22 @@
     <limit lower="-${PI/2}" upper="${PI/2}" effort="${effort}" velocity="${velocity}"/>
   </joint>
 
-  <!-- Claw support (fixed to horizontal_arm) -->
+  <!-- Claw support -->
   <link name="claw_support">
+    <xacro:default_inertial mass="0.05"/>
     <visual>
       <origin rpy="0 0 ${PI/2}" xyz="0 -0.05 -0.15"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/claw_support.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="dark_grey"/>
     </visual>
+    <collision>
+      <origin rpy="0 0 ${PI/2}" xyz="0 -0.05 -0.15"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/claw_support.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="horizontal_arm_to_claw_support" type="fixed">
@@ -99,21 +158,37 @@
 
   <!-- Gripper fingers -->
   <link name="gripper_right">
+    <xacro:default_inertial mass="0.01"/>
     <visual>
       <origin rpy="0 0 -${PI/2}" xyz="-0.1 0.5 -0.1"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/right_finger.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="silver"/>
     </visual>
+    <collision>
+      <origin rpy="0 0 -${PI/2}" xyz="-0.1 0.5 -0.1"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/right_finger.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
   <link name="gripper_left">
+    <xacro:default_inertial mass="0.01"/>
     <visual>
       <origin rpy="0 0 -${PI/2}" xyz="-0.04 0.5 -0.1"/>
       <geometry>
         <mesh filename="package://manipulator_description/meshes/left_finger.STL" scale="0.01 0.01 0.01"/>
       </geometry>
+      <material name="silver"/>
     </visual>
+    <collision>
+      <origin rpy="0 0 -${PI/2}" xyz="-0.04 0.5 -0.1"/>
+      <geometry>
+        <mesh filename="package://manipulator_description/meshes/left_finger.STL" scale="0.01 0.01 0.01"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="joint_4" type="revolute">
